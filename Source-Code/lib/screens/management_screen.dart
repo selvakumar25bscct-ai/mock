@@ -307,7 +307,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return Column(
       children: [
         _searchBar('feeding points'),
-        _feedingPointFilterChips(),
+        _filterChips(
+          selectedValue: _feedingPointFilter,
+          onChanged: (v) => setState(() => _feedingPointFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('active', 'Active'),
+            MapEntry('inactive', 'Inactive'),
+          ],
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
