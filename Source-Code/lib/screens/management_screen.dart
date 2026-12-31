@@ -8,6 +8,7 @@ import '../theme/app_tokens.dart';
 import '../utils/app_error_helpers.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_list_items.dart';
+import '../widgets/reusable_cards.dart';
 import '../widgets/volunteer_form_dialog.dart';
 
 class ManagementScreen extends StatefulWidget {
@@ -77,7 +78,11 @@ class _ManagementScreenState extends State<ManagementScreen> {
   };
 
   Widget _overview(StraySparkState state) {
-    final openDuties = state.duties
+    final today = DateTime.now();
+    final todaySchedules = state.schedules
+        .where((s) => s.isActive && s.weekday == today.weekday)
+        .length;
+    final pendingDuties = state.duties
         .where(
           (duty) =>
               duty.status == DutyStatus.open ||
@@ -85,6 +90,13 @@ class _ManagementScreenState extends State<ManagementScreen> {
               duty.status == DutyStatus.inProgress,
         )
         .length;
+    final completedDuties = state.duties
+        .where((duty) => duty.status == DutyStatus.completed)
+        .length;
+    final lowSupplies = state.stock
+        .where((item) => item.quantityOnHand <= item.lowStockAt)
+        .length;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
       children: [
@@ -99,26 +111,41 @@ class _ManagementScreenState extends State<ManagementScreen> {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 20),
-        _countCard(
-          'Active volunteers',
-          state.volunteers.where((v) => v.isActive).length,
-          Icons.volunteer_activism_outlined,
-        ),
-        _countCard(
-          'Active feeding points',
-          state.feedingPoints.where((p) => p.isActive).length,
-          Icons.place_outlined,
-        ),
-        _countCard(
-          'Schedules',
-          state.schedules.where((s) => s.isActive).length,
-          Icons.calendar_month_outlined,
-        ),
-        _countCard('Open duties', openDuties, Icons.assignment_outlined),
-        _countCard(
-          'Completed visits',
-          state.visitHistory.length,
-          Icons.history_outlined,
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            MetricStatCard(
+              icon: Icons.volunteer_activism_outlined,
+              label: 'Volunteers',
+              value: state.volunteers.where((v) => v.isActive).length.toString(),
+            ),
+            MetricStatCard(
+              icon: Icons.place_outlined,
+              label: 'Active feeding points',
+              value: state.feedingPoints.where((p) => p.isActive).length.toString(),
+            ),
+            MetricStatCard(
+              icon: Icons.calendar_month_outlined,
+              label: "Today's schedules",
+              value: todaySchedules.toString(),
+            ),
+            MetricStatCard(
+              icon: Icons.assignment_outlined,
+              label: 'Pending duties',
+              value: pendingDuties.toString(),
+            ),
+            MetricStatCard(
+              icon: Icons.check_circle_outline,
+              label: 'Completed duties',
+              value: completedDuties.toString(),
+            ),
+            MetricStatCard(
+              icon: Icons.warning_amber_outlined,
+              label: 'Low supplies',
+              value: lowSupplies.toString(),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Card(
@@ -134,18 +161,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
       ],
     );
   }
-
-  Widget _countCard(String label, int count, IconData icon) => Card(
-    child: ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: Text(
-        '$count',
-        style: Theme.of(context).textTheme.titleLarge
-            ?.copyWith(fontWeight: FontWeight.w800),
-      ),
-    ),
-  );
 
   Widget _volunteers(StraySparkState state) {
     if (state.volunteers.isEmpty) {
