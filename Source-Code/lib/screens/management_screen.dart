@@ -516,51 +516,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
     );
   }
 
-  Widget _dutyFilterChips() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilterChip(
-              label: const Text('All'),
-              selected: _dutyFilter == 'all',
-              onSelected: (v) => setState(() => _dutyFilter = 'all'),
-            ),
-            FilterChip(
-              label: const Text('Open'),
-              selected: _dutyFilter == 'open',
-              onSelected: (v) => setState(() => _dutyFilter = 'open'),
-            ),
-            FilterChip(
-              label: const Text('Assigned'),
-              selected: _dutyFilter == 'assigned',
-              onSelected: (v) => setState(() => _dutyFilter = 'assigned'),
-            ),
-            FilterChip(
-              label: const Text('In Progress'),
-              selected: _dutyFilter == 'inProgress',
-              onSelected: (v) => setState(() => _dutyFilter = 'inProgress'),
-            ),
-            FilterChip(
-              label: const Text('Completed'),
-              selected: _dutyFilter == 'completed',
-              onSelected: (v) => setState(() => _dutyFilter = 'completed'),
-            ),
-            FilterChip(
-              label: const Text('Missed'),
-              selected: _dutyFilter == 'missed',
-              onSelected: (v) => setState(() => _dutyFilter = 'missed'),
-            ),
-            FilterChip(
-              label: const Text('Cancelled'),
-              selected: _dutyFilter == 'cancelled',
-              onSelected: (v) => setState(() => _dutyFilter = 'cancelled'),
-            ),
-          ],
-        ),
-      );
-
   Widget? _dutyAction(StraySparkState state, Duty duty) {
     switch (duty.status) {
       case DutyStatus.open:
