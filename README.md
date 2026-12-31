@@ -1,167 +1,85 @@
-# <App Name>
+# RainWater Calculator
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
-
----
-
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+> **Platform:** Android (Flutter & Dart only — no HTML, CSS, or JS)  
+> **Package ID:** `com.example.rainwater_calculator`  
+> **Latest Release:** `v1.0.0` — `apk/rainwater_calculator-1.0.0.apk`
 
 ---
 
-## Outcome
+## Overview
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+RainWater Calculator is an offline-first Flutter mobile application for estimating roof rainwater harvesting potential, first-flush diversion volume, recommended storage tank size, and days of household water supply.
 
 ---
 
-## Technology Used
+## Features
 
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+- **Dashboard (`Home`):** Live summary of saved harvestable yield, latest recommended tank size, quick-start calculation button, and light/dark/system theme switcher.
+- **Interactive Calculator (`Calculate`):** Supports Metric (`m²`, `mm`, `L`) and Imperial (`sq ft`, `in`, `gal`) units, 5 roof surface types with runoff coefficients, optional daily demand input, form validation, live preview, and local saving.
+- **Saved History (`History`):** Offline persistence via `shared_preferences`, individual plan deletion, and clear-all confirmation dialog.
+- **Harvesting Guide (`Guide`):** Reference formula, roof runoff coefficient breakdown, and maintenance checklist.
 
 ---
 
-## Key Features
-
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
-
----
-
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
-
-## Project Structure
+## Reusable Dart Architecture (`Source-Code/lib/`)
 
 ```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+Source-Code/lib/
+├── core/
+│   └── rainwater_constants.dart        # RoofMaterial, MeasurementUnit, conversion & tank constants
+├── models/
+│   └── rainwater_calculation.dart      # Immutable calculation record with JSON serialization
+├── providers/
+│   └── rainwater_state.dart            # ChangeNotifier state for history, units, and theme mode
+├── services/
+│   ├── rainwater_calculator_service.dart # Pure calculation engine & volume formatter
+│   └── history_storage_service.dart    # Offline SharedPreferences persistence
+├── widgets/
+│   └── reusable_cards.dart             # MetricStatCard, EmptyStateView, CalculationResultCard
+├── screens/
+│   ├── dashboard_screen.dart
+│   ├── calculator_screen.dart
+│   ├── history_screen.dart
+│   └── guide_screen.dart
+├── theme/
+│   └── app_theme.dart                  # Material 3 light & dark themes
+├── app.dart
+└── main.dart
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Prerequisites & Setup
 
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- **Flutter SDK:** `3.50.4` (installed at `C:\src\flutter\bin`, added to User `PATH`)
+- **Dart SDK:** `3.14.4` (bundled with Flutter)
+- **Android SDK:** `platforms;android-36` & `build-tools;36.0.0` in `%LOCALAPPDATA%\Android\Sdk`
+- **Java:** JDK 24 (`java.exe`)
 
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+---
 
-# 2. Install Flutter dependencies
-cd Source-Code
+## Build & Verification Commands
+
+Run all commands from `Source-Code/`:
+
+```powershell
+# Install dependencies
 flutter pub get
 
-# 3. Run the app
-flutter run
-```
+# Static analysis
+flutter analyze
 
-### Build Release APK
-```bash
-cd Source-Code
+# Unit & widget tests
+flutter test
+
+# Build release APK
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+
+The release APK is copied to `apk/rainwater_calculator-1.0.0.apk`.
 
 ---
 
-## Testing & Verification
+## Progress & Handoff
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+See [progress.md](progress.md) for the full step-by-step build log, bug fixes, tool status, and model-handoff instructions.
