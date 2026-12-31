@@ -243,7 +243,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return Column(
       children: [
         _searchBar('volunteers'),
-        _volunteerFilterChips(),
+        _filterChips(
+          selectedValue: _volunteerFilter,
+          onChanged: (v) => setState(() => _volunteerFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('active', 'Active'),
+            MapEntry('inactive', 'Inactive'),
+          ],
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
