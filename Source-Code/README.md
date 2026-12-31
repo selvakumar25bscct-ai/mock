@@ -1,20 +1,13 @@
-# Source-Code/
+# StraySpark Flutter application
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The Flutter app source and tests live here. The app uses a local SQLite database for volunteer, feeding-point, supply, schedule, duty, and visit records.
 
 ```powershell
-cd Source-Code
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
+flutter analyze
+flutter test
+flutter run
 flutter build apk --release
 ```
 
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
+The database schema and relationships are documented in the repository [README](../README.md).

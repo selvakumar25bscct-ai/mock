@@ -1,57 +1,47 @@
-# RainWater Calculator
+# StraySpark
 
 > **Platform:** Android (Flutter & Dart only — no HTML, CSS, or JS)  
-> **Package ID:** `com.example.rainwater_calculator`  
-> **Latest Release:** `v1.0.0` — `apk/rainwater_calculator-1.0.0.apk`
+> **Package:** `strayspark` (`com.example.strayspark`)  
+> **Release APK:** `apk/strayspark-1.0.0.apk`
 
 ---
 
 ## Overview
 
-RainWater Calculator is an offline-first Flutter mobile application for estimating roof rainwater harvesting potential, first-flush diversion volume, recommended storage tank size, and days of household water supply.
+StraySpark is a local-first Flutter mobile application for coordinating stray animal feeding volunteers, feeding points, schedules, supplies, duties, and visit history with SQLite (`sqflite`) persistence and JSON backup/restore.
 
 ---
 
-## Features
+## Design System & Reusable UI Kit (`Source-Code/lib/`)
 
-- **Dashboard (`Home`):** Live summary of saved harvestable yield, latest recommended tank size, quick-start calculation button, and light/dark/system theme switcher.
-- **Interactive Calculator (`Calculate`):** Supports Metric (`m²`, `mm`, `L`) and Imperial (`sq ft`, `in`, `gal`) units, 5 roof surface types with runoff coefficients, optional daily demand input, form validation, live preview, and local saving.
-- **Saved History (`History`):** Offline persistence via `shared_preferences`, individual plan deletion, and clear-all confirmation dialog.
-- **Harvesting Guide (`Guide`):** Reference formula, roof runoff coefficient breakdown, and maintenance checklist.
-
----
-
-## Reusable Dart Architecture (`Source-Code/lib/`)
-
-```text
-Source-Code/lib/
-├── core/
-│   └── rainwater_constants.dart        # RoofMaterial, MeasurementUnit, conversion & tank constants
-├── models/
-│   └── rainwater_calculation.dart      # Immutable calculation record with JSON serialization
-├── providers/
-│   └── rainwater_state.dart            # ChangeNotifier state for history, units, and theme mode
-├── services/
-│   ├── rainwater_calculator_service.dart # Pure calculation engine & volume formatter
-│   └── history_storage_service.dart    # Offline SharedPreferences persistence
-├── widgets/
-│   └── reusable_cards.dart             # MetricStatCard, EmptyStateView, CalculationResultCard
-├── screens/
-│   ├── dashboard_screen.dart
-│   ├── calculator_screen.dart
-│   ├── history_screen.dart
-│   └── guide_screen.dart
-├── theme/
-│   └── app_theme.dart                  # Material 3 light & dark themes
-├── app.dart
-└── main.dart
-```
+- **Design Tokens (`theme/app_tokens.dart`):** Ocean Teal (`#0D7A85`), Mint (`#2EC4B6`), and Coral (`#FF7F50`) palette, light/dark backgrounds, spacing scale (`4, 8, 12, 16, 24, 32 dp`), and corner radii (`12, 18, 24 dp`).
+- **Material 3 Theme (`theme/app_theme.dart`):** Unified light & dark `ThemeData` with typography hierarchy, `CardThemeData`, `InputDecorationTheme`, `FilledButtonThemeData`, `OutlinedButtonThemeData`, `DialogThemeData`, and `ListTileThemeData`.
+- **Reusable Widgets (`widgets/`):**
+  - `app_buttons.dart`: `AppPrimaryButton`, `AppSecondaryButton`
+  - `app_form_fields.dart`: `AppTextField`
+  - `app_dialogs.dart`: `AppConfirmDialog`
+  - `app_list_items.dart`: `AppListItem`
+  - `app_feedback.dart`: `AppLoadingView`, `AppErrorStateView`, `AppSnackbars`
+  - `volunteer_form_dialog.dart`: `VolunteerFormDialog` (register/edit volunteer with `AppValidators`)
+  - `reusable_cards.dart`: `MetricStatCard`, `EmptyStateView`, `AppSectionCard`
+  - `backup_menu_button.dart`: JSON export/restore menu
+- **Reusable Validators & Error Helpers (`utils/`):**
+  - `app_validators.dart`: `AppValidators` (`requiredText`, `phone`, `dateIso`, `positiveQuantity`, `combine`)
+  - `app_error_helpers.dart`: `AppErrorHelpers.runSafely`, `AppErrorHelpers.friendlyMessage`, `AppResult`
+- **Routing & Back Navigation (`routes/` & `app.dart`):**
+  - `app_routes.dart`: `AppRoutes` named constants (`/splash`, `/onboarding`, `/`, `/volunteers/profile`, etc.) and `AppRouter.onGenerateRoute` extensible route registry with placeholder fallback for upcoming screens.
+  - `app.dart`: Paw print splash -> 3-step onboarding -> dashboard flow, section history stack, `PopScope` back navigation, and contextual AppBar Back button.
+- **Screens (`screens/`):**
+  - `splash_screen.dart`: Animated paw-print (`Icons.pets`) splash screen.
+  - `onboarding_screen.dart`: 3-step onboarding built with `AppPrimaryButton`, `AppSecondaryButton`, and `AppTokens`.
+  - `volunteer_profile_screen.dart`: View volunteer profile, duty/visit stats, edit details, and deactivate/reactivate with confirmation.
+  - `management_screen.dart`: Main local-first coordination workspace.
 
 ---
 
 ## Prerequisites & Setup
 
-- **Flutter SDK:** `3.50.4` (installed at `C:\src\flutter\bin`, added to User `PATH`)
+- **Flutter SDK:** `3.50.4` (`C:\src\flutter\bin`, added to User `PATH`)
 - **Dart SDK:** `3.14.4` (bundled with Flutter)
 - **Android SDK:** `platforms;android-36` & `build-tools;36.0.0` in `%LOCALAPPDATA%\Android\Sdk`
 - **Java:** JDK 24 (`java.exe`)
@@ -60,26 +50,17 @@ Source-Code/lib/
 
 ## Build & Verification Commands
 
-Run all commands from `Source-Code/`:
+Run from `Source-Code/`:
 
 ```powershell
-# Install dependencies
 flutter pub get
-
-# Static analysis
 flutter analyze
-
-# Unit & widget tests
 flutter test
-
-# Build release APK
-flutter build apk --release
+flutter build apk --release --target-platform android-arm64
 ```
-
-The release APK is copied to `apk/rainwater_calculator-1.0.0.apk`.
 
 ---
 
 ## Progress & Handoff
 
-See [progress.md](progress.md) for the full step-by-step build log, bug fixes, tool status, and model-handoff instructions.
+See [progress.md](progress.md) for the live build log, bug fixes, tool status, and model-handoff instructions.
