@@ -50,22 +50,32 @@ class FeedingPointProfileScreen extends StatelessWidget {
                   controller: name,
                   label: 'Point name',
                   prefixIcon: Icons.place_outlined,
+                  maxLength: 100,
                   validator: (v) =>
-                      AppValidators.requiredText(v, fieldName: 'Name'),
+                      AppValidators.safeText(v, maxLength: 100, fieldName: 'Name'),
                 ),
                 const SizedBox(height: AppTokens.spaceMd),
                 AppTextField(
                   controller: address,
                   label: 'Address',
                   prefixIcon: Icons.location_on_outlined,
+                  maxLength: 200,
                   validator: (v) =>
-                      AppValidators.requiredText(v, fieldName: 'Address'),
+                      AppValidators.safeText(v, maxLength: 200, fieldName: 'Address'),
                 ),
                 const SizedBox(height: AppTokens.spaceMd),
                 AppTextField(
                   controller: description,
                   label: 'Description',
                   prefixIcon: Icons.description_outlined,
+                  maxLength: 500,
+                  validator: (v) =>
+                      AppValidators.safeText(
+                        v,
+                        required: false,
+                        maxLength: 500,
+                        fieldName: 'Description',
+                      ),
                 ),
               ],
             ),

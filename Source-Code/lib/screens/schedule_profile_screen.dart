@@ -90,8 +90,9 @@ class ScheduleProfileScreen extends StatelessWidget {
                     controller: title,
                     label: 'Schedule name',
                     prefixIcon: Icons.schedule_outlined,
+                    maxLength: 100,
                     validator: (v) =>
-                        AppValidators.requiredText(v, fieldName: 'Name'),
+                        AppValidators.safeText(v, maxLength: 100, fieldName: 'Name'),
                   ),
                   const SizedBox(height: AppTokens.spaceMd),
                   DropdownButtonFormField<int>(

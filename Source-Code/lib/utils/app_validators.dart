@@ -14,6 +14,27 @@ abstract final class AppValidators {
     return null;
   }
 
+  /// Validates safe text input: trims, enforces a length limit, and rejects
+  /// control characters. Use for names, addresses, notes, and other free text.
+  static String? safeText(
+    String? value, {
+    bool required = true,
+    int maxLength = 255,
+    String fieldName = 'This field',
+  }) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return required ? '$fieldName is required.' : null;
+    }
+    if (trimmed.length > maxLength) {
+      return '$fieldName must not exceed $maxLength characters.';
+    }
+    if (trimmed.contains(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]'))) {
+      return 'Enter a valid $fieldName.';
+    }
+    return null;
+  }
+
   /// Validates a phone number (7–15 digits, optional `+`, spaces, `-`, or `()`).
   static String? phone(
     String? value, {

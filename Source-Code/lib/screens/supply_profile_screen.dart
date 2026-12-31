@@ -51,16 +51,18 @@ class SupplyProfileScreen extends StatelessWidget {
                     controller: name,
                     label: 'Supply name',
                     prefixIcon: Icons.inventory_2_outlined,
+                    maxLength: 100,
                     validator: (v) =>
-                        AppValidators.requiredText(v, fieldName: 'Name'),
+                        AppValidators.safeText(v, maxLength: 100, fieldName: 'Name'),
                   ),
                   const SizedBox(height: AppTokens.spaceMd),
                   AppTextField(
                     controller: unit,
                     label: 'Unit (kg, bags, litres...)',
                     prefixIcon: Icons.scale_outlined,
+                    maxLength: 20,
                     validator: (v) =>
-                        AppValidators.requiredText(v, fieldName: 'Unit'),
+                        AppValidators.safeText(v, maxLength: 20, fieldName: 'Unit'),
                   ),
                   const SizedBox(height: AppTokens.spaceMd),
                   DropdownButtonFormField<String>(

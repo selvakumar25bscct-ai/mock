@@ -66,6 +66,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: TextField(
           controller: _searchController,
+          maxLength: 100,
           decoration: InputDecoration(
             hintText: 'Search $label...',
             prefixIcon: const Icon(Icons.search),
@@ -1000,9 +1001,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _field(name, 'Point name', required: true),
-                _field(address, 'Address or landmark', required: true),
-                _field(access, 'Safe access notes'),
+                _field(name, 'Point name', required: true, maxLength: 100),
+                _field(address, 'Address or landmark', required: true, maxLength: 200),
+                _field(access, 'Safe access notes', maxLength: 500),
               ],
             ),
           ),
@@ -1050,8 +1051,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _field(name, 'Supply name', required: true),
-                _field(unit, 'Unit (kg, bags, litres...)', required: true),
+                _field(name, 'Supply name', required: true, maxLength: 100),
+                _field(unit, 'Unit (kg, bags, litres...)', required: true, maxLength: 20),
                 DropdownButtonFormField<String>(
                   initialValue: category,
                   decoration: const InputDecoration(labelText: 'Category'),
@@ -1146,7 +1147,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _field(title, 'Schedule name', required: true),
+                  _field(title, 'Schedule name', required: true, maxLength: 100),
                   const SizedBox(height: AppTokens.spaceMd),
                   DropdownButtonFormField<int>(
                     initialValue: pointId,
@@ -1278,7 +1279,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                   onChanged: (value) =>
                       setDialogState(() => volunteerId = value),
                 ),
-                _field(instructions, 'Duty instructions'),
+                _field(instructions, 'Duty instructions', maxLength: 500),
               ],
             ),
           ),
@@ -1472,6 +1473,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                     decimal: true,
                   ),
                   validator: _nonNegativeNumber,
+                  maxLength: 20,
                 ),
                 _field(
                   lowController,
@@ -1481,6 +1483,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                     decimal: true,
                   ),
                   validator: _nonNegativeNumber,
+                  maxLength: 20,
                 ),
               ],
             ),
@@ -1540,6 +1543,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                   animalCount,
                   'Animals seen (optional)',
                   keyboard: TextInputType.number,
+                  maxLength: 10,
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) return null;
                     final count = int.tryParse(value!.trim());
@@ -1548,9 +1552,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
                         : 'Enter a whole number 0 or greater';
                   },
                 ),
-                _field(foodNotes, 'Food provided / notes'),
-                _field(waterNotes, 'Water provided / notes'),
-                _field(observations, 'Animal or safety observations'),
+                _field(foodNotes, 'Food provided / notes', maxLength: 500),
+                _field(waterNotes, 'Water provided / notes', maxLength: 500),
+                _field(observations, 'Animal or safety observations', maxLength: 1000),
                 for (final item in stock)
                   _field(
                     usageControllers[item.supplyId]!,
@@ -1559,6 +1563,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                       decimal: true,
                     ),
                     validator: _nonNegativeNumber,
+                    maxLength: 20,
                   ),
               ],
             ),
@@ -1617,11 +1622,13 @@ class _ManagementScreenState extends State<ManagementScreen> {
     bool required = false,
     TextInputType? keyboard,
     String? Function(String?)? validator,
+    int? maxLength,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: controller,
       keyboardType: keyboard,
+      maxLength: maxLength,
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),

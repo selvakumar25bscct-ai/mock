@@ -10,6 +10,7 @@ class AppTextField extends StatelessWidget {
     this.prefixIcon,
     this.keyboardType,
     this.validator,
+    this.maxLength,
   });
 
   final TextEditingController controller;
@@ -18,6 +19,7 @@ class AppTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +27,7 @@ class AppTextField extends StatelessWidget {
       controller: controller,
       keyboardType: keyboardType,
       validator: validator,
+      maxLength: maxLength,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

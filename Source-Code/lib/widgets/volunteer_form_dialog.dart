@@ -89,8 +89,9 @@ class _VolunteerFormDialogState extends State<VolunteerFormDialog> {
                 controller: _nameController,
                 label: 'Full name',
                 prefixIcon: Icons.person_outline,
+                maxLength: 100,
                 validator: (v) =>
-                    AppValidators.requiredText(v, fieldName: 'Name'),
+                    AppValidators.safeText(v, maxLength: 100, fieldName: 'Name'),
               ),
               const SizedBox(height: AppTokens.spaceMd),
               AppTextField(
@@ -98,6 +99,7 @@ class _VolunteerFormDialogState extends State<VolunteerFormDialog> {
                 label: 'Phone (optional)',
                 prefixIcon: Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
+                maxLength: 20,
                 validator: (v) =>
                     AppValidators.phone(v, required: false),
               ),
@@ -106,12 +108,28 @@ class _VolunteerFormDialogState extends State<VolunteerFormDialog> {
                 controller: _areaController,
                 label: 'Service area',
                 prefixIcon: Icons.place_outlined,
+                maxLength: 100,
+                validator: (v) =>
+                    AppValidators.safeText(
+                      v,
+                      required: false,
+                      maxLength: 100,
+                      fieldName: 'Service area',
+                    ),
               ),
               const SizedBox(height: AppTokens.spaceMd),
               AppTextField(
                 controller: _availabilityController,
                 label: 'Availability notes',
                 prefixIcon: Icons.schedule_outlined,
+                maxLength: 500,
+                validator: (v) =>
+                    AppValidators.safeText(
+                      v,
+                      required: false,
+                      maxLength: 500,
+                      fieldName: 'Availability notes',
+                    ),
               ),
             ],
           ),
