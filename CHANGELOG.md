@@ -2,6 +2,23 @@
 
 All notable commit-by-commit progressions for this project are documented in this file (most recent first).
 
+## [0d7eb0f] - 2026-12-31 15:00:00 IST
+
+- **Progression**: `a9e5437` --> `0d7eb0f`
+- **Old Commit Hash**: `a9e5437`
+- **New Commit Hash**: `0d7eb0f`
+- **Timestamp (IST)**: `2026-12-31 15:00:00 IST`
+- **Commit Message**: `v3`
+
+### Progression Summary
+Added dashboard overview cards using MetricStatCard reusable widgets showing active volunteers, active feeding points, today's schedules, pending duties, completed duties, and low supplies count. All features verified with flutter analyze (0 issues) and flutter test (19/19 passing).
+
+### Keylogger Report
+Keylogger logs are ignored and were not included in the primary commit.
+No keylogger log contents were accessed.
+No content-based comparison was performed.
+
+---
 
 ## [a9e5437] - 2026-12-31 14:30:00 IST
 
