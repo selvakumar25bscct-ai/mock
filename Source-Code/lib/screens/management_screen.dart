@@ -745,43 +745,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   String _historyFilter = 'all'; // all, completed, missed, cancelled, open, assigned, inProgress
 
-  Widget _historyFilterChips() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilterChip(
-              label: const Text('All'),
-              selected: _historyFilter == 'all',
-              onSelected: (v) => setState(() => _historyFilter = 'all'),
-            ),
-            FilterChip(
-              label: const Text('Completed'),
-              selected: _historyFilter == 'completed',
-              onSelected: (v) => setState(() => _historyFilter = 'completed'),
-            ),
-            FilterChip(
-              label: const Text('Pending'),
-              selected: _historyFilter == 'open' ||
-                  _historyFilter == 'assigned' ||
-                  _historyFilter == 'inProgress',
-              onSelected: (v) => setState(() => _historyFilter = 'pending'),
-            ),
-            FilterChip(
-              label: const Text('Missed'),
-              selected: _historyFilter == 'missed',
-              onSelected: (v) => setState(() => _historyFilter = 'missed'),
-            ),
-            FilterChip(
-              label: const Text('Cancelled'),
-              selected: _historyFilter == 'cancelled',
-              onSelected: (v) => setState(() => _historyFilter = 'cancelled'),
-            ),
-          ],
-        ),
-      );
-
   Widget _empty(String title, String detail) => Center(
     child: Padding(
       padding: const EdgeInsets.all(28),
