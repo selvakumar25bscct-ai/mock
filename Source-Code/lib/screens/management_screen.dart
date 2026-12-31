@@ -7,6 +7,7 @@ import '../routes/app_routes.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_error_helpers.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_list_items.dart';
 import '../widgets/reusable_cards.dart';
 import '../widgets/volunteer_form_dialog.dart';
@@ -485,6 +486,19 @@ class _ManagementScreenState extends State<ManagementScreen> {
       children: [
         _searchBar('duties'),
         _dutyFilterChips(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: AppPrimaryButton(
+              label: 'Assign volunteers',
+              icon: Icons.assignment_turned_in,
+              onPressed: () => Navigator.of(context).pushNamed(
+                AppRoutes.dutyAssignment,
+              ),
+            ),
+          ),
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
