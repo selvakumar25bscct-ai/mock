@@ -36,6 +36,43 @@ class _ManagementScreenState extends State<ManagementScreen> {
     'Sunday',
   ];
 
+  final _searchController = TextEditingController();
+  String _searchText = '';
+
+  // Per-section filters: 'all' or a specific value
+  String _volunteerFilter = 'all'; // all, active, inactive
+  String _feedingPointFilter = 'all'; // all, active, inactive
+  String _scheduleFilter = 'all'; // all, active, inactive
+  String _supplyFilter = 'all'; // all, active, inactive
+  String _dutyFilter = 'all'; // all, open, assigned, inProgress, completed, missed, cancelled
+  String _supplyCategoryFilter = 'all'; // all, food, water, containers, other
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() => _searchText = _searchController.text);
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Widget _searchBar(String label) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: TextField(
+          controller: _searchController,
+          decoration: InputDecoration(
+            hintText: 'Search $label...',
+            prefixIcon: const Icon(Icons.search),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
@@ -163,152 +200,368 @@ class _ManagementScreenState extends State<ManagementScreen> {
   }
 
   Widget _volunteers(StraySparkState state) {
-    if (state.volunteers.isEmpty) {
+    final filtered = state.volunteers.where((v) {
+      final matchesSearch = v.name.toLowerCase().contains(_searchText.toLowerCase());
+      final matchesFilter = switch (_volunteerFilter) {
+        'active' => v.isActive,
+        'inactive' => !v.isActive,
+        _ => true,
+      };
+      return matchesSearch && matchesFilter;
+    }).toList();
+
+    if (filtered.isEmpty) {
       return _empty(
-        'No volunteers yet',
-        'Add volunteers to assign feeding duties.',
+        'No volunteers found',
+        'Try adjusting your search or filter.',
       );
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-      children: [
-        for (final volunteer in state.volunteers)
-          AppListItem(
-            leadingIcon: Icons.person_outline,
-            title: volunteer.name,
-            subtitle: [
-              if (volunteer.serviceArea?.isNotEmpty == true)
-                volunteer.serviceArea!,
-              if (volunteer.phone?.isNotEmpty == true) volunteer.phone!,
-              if (volunteer.availabilityNotes?.isNotEmpty == true)
-                volunteer.availabilityNotes!,
-              if (!volunteer.isActive) 'Inactive',
-            ].join(' • '),
-            trailing: Chip(
-              label: Text(volunteer.isActive ? 'Active' : 'Inactive'),
-            ),
-            onTap: () => Navigator.of(context).pushNamed(
-              AppRoutes.volunteerProfile,
-              arguments: volunteer.id,
-            ),
-          ),
-      ],
-    );
-  }
 
-  Widget _feedingPoints(StraySparkState state) {
-    if (state.feedingPoints.isEmpty) {
-      return _empty(
-        'No feeding points yet',
-        'Add a verified place where volunteers can feed animals.',
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+    return Column(
       children: [
-        for (final point in state.feedingPoints)
-          Card(
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.place_outlined)),
-              title: Text(point.name),
-              subtitle: Text(
-                [
-                  point.address,
-                  if (point.accessNotes?.isNotEmpty == true) point.accessNotes!,
-                  if (!point.isActive) 'Inactive',
-                ].join('\n'),
-              ),
-              isThreeLine: point.accessNotes?.isNotEmpty == true,
-              onTap: () => Navigator.of(context).pushNamed(
-                AppRoutes.feedingPointProfile,
-                arguments: point.id,
-              ),
-              trailing: IconButton(
-                tooltip: point.isActive ? 'Deactivate point' : 'Activate point',
-                icon: Icon(
-                  point.isActive
-                      ? Icons.pause_circle_outline
-                      : Icons.play_circle_outline,
-                ),
-                onPressed: () => _run(
-                  () => state.setFeedingPointActive(point.id!, !point.isActive),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _schedules(StraySparkState state) {
-    if (state.schedules.isEmpty) {
-      return _empty(
-        'No schedules yet',
-        'Create a weekly feeding schedule for a feeding point.',
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-      children: [
-        for (final schedule in state.schedules)
-          Card(
-            child: ListTile(
-              leading: const CircleAvatar(
-                child: Icon(Icons.calendar_month_outlined),
-              ),
-              title: Text(schedule.title),
-              subtitle: Text(
-                '${_pointName(state, schedule.feedingPointId)} • '
-                '${_weekdays[schedule.weekday - 1]} at ${schedule.localTime}'
-                '${schedule.isActive ? '' : ' • Inactive'}',
-              ),
-              trailing: Switch(
-                value: schedule.isActive,
-                onChanged: (active) =>
-                    _run(() => state.setScheduleActive(schedule.id!, active)),
-              ),
-              onTap: () => Navigator.of(context).pushNamed(
-                AppRoutes.scheduleProfile,
-                arguments: schedule.id,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _duties(StraySparkState state) {
-    if (state.duties.isEmpty) {
-      return _empty('No duties yet', 'Create a duty from an active schedule.');
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-      children: [
-        for (final duty in state.duties)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: ListTile(
-                leading: CircleAvatar(
-                  child: Icon(
-                    duty.status == DutyStatus.completed
-                        ? Icons.check
-                        : Icons.assignment_outlined,
+        _searchBar('volunteers'),
+        _volunteerFilterChips(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              for (final volunteer in filtered)
+                AppListItem(
+                  leadingIcon: Icons.person_outline,
+                  title: volunteer.name,
+                  subtitle: [
+                    if (volunteer.serviceArea?.isNotEmpty == true)
+                      volunteer.serviceArea!,
+                    if (volunteer.phone?.isNotEmpty == true) volunteer.phone!,
+                    if (volunteer.availabilityNotes?.isNotEmpty == true)
+                      volunteer.availabilityNotes!,
+                    if (!volunteer.isActive) 'Inactive',
+                  ].join(' • '),
+                  trailing: Chip(
+                    label: Text(volunteer.isActive ? 'Active' : 'Inactive'),
+                  ),
+                  onTap: () => Navigator.of(context).pushNamed(
+                    AppRoutes.volunteerProfile,
+                    arguments: volunteer.id,
                   ),
                 ),
-                title: Text(_pointForDuty(state, duty)),
-                subtitle: Text(
-                  '${_formatDate(duty.dueAt)} • ${_statusLabel(duty.status)}'
-                  '${duty.volunteerId == null ? '' : ' • ${_volunteerName(state, duty.volunteerId!)}'}',
-                ),
-                isThreeLine: duty.instructions?.isNotEmpty == true,
-                trailing: _dutyAction(state, duty),
-              ),
-            ),
+            ],
           ),
+        ),
       ],
     );
   }
+
+  Widget _volunteerFilterChips() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilterChip(
+              label: const Text('All'),
+              selected: _volunteerFilter == 'all',
+              onSelected: (v) => setState(() => _volunteerFilter = 'all'),
+            ),
+            FilterChip(
+              label: const Text('Active'),
+              selected: _volunteerFilter == 'active',
+              onSelected: (v) => setState(() => _volunteerFilter = 'active'),
+            ),
+            FilterChip(
+              label: const Text('Inactive'),
+              selected: _volunteerFilter == 'inactive',
+              onSelected: (v) => setState(() => _volunteerFilter = 'inactive'),
+            ),
+          ],
+        ),
+      );
+
+  Widget _feedingPoints(StraySparkState state) {
+    final filtered = state.feedingPoints.where((p) {
+      final matchesSearch =
+          p.name.toLowerCase().contains(_searchText.toLowerCase()) ||
+          p.address.toLowerCase().contains(_searchText.toLowerCase());
+      final matchesFilter = switch (_feedingPointFilter) {
+        'active' => p.isActive,
+        'inactive' => !p.isActive,
+        _ => true,
+      };
+      return matchesSearch && matchesFilter;
+    }).toList();
+
+    if (filtered.isEmpty) {
+      return _empty(
+        'No feeding points found',
+        'Try adjusting your search or filter.',
+      );
+    }
+
+    return Column(
+      children: [
+        _searchBar('feeding points'),
+        _feedingPointFilterChips(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              for (final point in filtered)
+                Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(child: Icon(Icons.place_outlined)),
+                    title: Text(point.name),
+                    subtitle: Text(
+                      [
+                        point.address,
+                        if (point.accessNotes?.isNotEmpty == true) point.accessNotes!,
+                        if (!point.isActive) 'Inactive',
+                      ].join('\n'),
+                    ),
+                    isThreeLine: point.accessNotes?.isNotEmpty == true,
+                    onTap: () => Navigator.of(context).pushNamed(
+                      AppRoutes.feedingPointProfile,
+                      arguments: point.id,
+                    ),
+                    trailing: IconButton(
+                      tooltip: point.isActive ? 'Deactivate point' : 'Activate point',
+                      icon: Icon(
+                        point.isActive
+                            ? Icons.pause_circle_outline
+                            : Icons.play_circle_outline,
+                      ),
+                      onPressed: () => _run(
+                        () => state.setFeedingPointActive(point.id!, !point.isActive),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _feedingPointFilterChips() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilterChip(
+              label: const Text('All'),
+              selected: _feedingPointFilter == 'all',
+              onSelected: (v) => setState(() => _feedingPointFilter = 'all'),
+            ),
+            FilterChip(
+              label: const Text('Active'),
+              selected: _feedingPointFilter == 'active',
+              onSelected: (v) => setState(() => _feedingPointFilter = 'active'),
+            ),
+            FilterChip(
+              label: const Text('Inactive'),
+              selected: _feedingPointFilter == 'inactive',
+              onSelected: (v) => setState(() => _feedingPointFilter = 'inactive'),
+            ),
+          ],
+        ),
+      );
+
+  Widget _schedules(StraySparkState state) {
+    final filtered = state.schedules.where((s) {
+      final matchesSearch =
+          s.title.toLowerCase().contains(_searchText.toLowerCase()) ||
+          _pointName(state, s.feedingPointId)
+              .toLowerCase()
+              .contains(_searchText.toLowerCase());
+      final matchesFilter = switch (_scheduleFilter) {
+        'active' => s.isActive,
+        'inactive' => !s.isActive,
+        _ => true,
+      };
+      return matchesSearch && matchesFilter;
+    }).toList();
+
+    if (filtered.isEmpty) {
+      return _empty(
+        'No schedules found',
+        'Try adjusting your search or filter.',
+      );
+    }
+
+    return Column(
+      children: [
+        _searchBar('schedules'),
+        _scheduleFilterChips(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              for (final schedule in filtered)
+                Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      child: Icon(Icons.calendar_month_outlined),
+                    ),
+                    title: Text(schedule.title),
+                    subtitle: Text(
+                      '${_pointName(state, schedule.feedingPointId)} • '
+                      '${_weekdays[schedule.weekday - 1]} at ${schedule.localTime}'
+                      '${schedule.isActive ? '' : ' • Inactive'}',
+                    ),
+                    trailing: Switch(
+                      value: schedule.isActive,
+                      onChanged: (active) =>
+                          _run(() => state.setScheduleActive(schedule.id!, active)),
+                    ),
+                    onTap: () => Navigator.of(context).pushNamed(
+                      AppRoutes.scheduleProfile,
+                      arguments: schedule.id,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _scheduleFilterChips() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilterChip(
+              label: const Text('All'),
+              selected: _scheduleFilter == 'all',
+              onSelected: (v) => setState(() => _scheduleFilter = 'all'),
+            ),
+            FilterChip(
+              label: const Text('Active'),
+              selected: _scheduleFilter == 'active',
+              onSelected: (v) => setState(() => _scheduleFilter = 'active'),
+            ),
+            FilterChip(
+              label: const Text('Inactive'),
+              selected: _scheduleFilter == 'inactive',
+              onSelected: (v) => setState(() => _scheduleFilter = 'inactive'),
+            ),
+          ],
+        ),
+      );
+
+  Widget _duties(StraySparkState state) {
+    final filtered = state.duties.where((d) {
+      final matchesSearch =
+          _pointForDuty(state, d).toLowerCase().contains(_searchText.toLowerCase()) ||
+          _volunteerName(state, d.volunteerId ?? -1)
+              .toLowerCase()
+              .contains(_searchText.toLowerCase()) ||
+          (d.instructions ?? '')
+              .toLowerCase()
+              .contains(_searchText.toLowerCase());
+      final matchesFilter = switch (_dutyFilter) {
+        'open' => d.status == DutyStatus.open,
+        'assigned' => d.status == DutyStatus.assigned,
+        'inProgress' => d.status == DutyStatus.inProgress,
+        'completed' => d.status == DutyStatus.completed,
+        'missed' => d.status == DutyStatus.missed,
+        'cancelled' => d.status == DutyStatus.cancelled,
+        _ => true,
+      };
+      return matchesSearch && matchesFilter;
+    }).toList();
+
+    if (filtered.isEmpty) {
+      return _empty(
+        'No duties found',
+        'Try adjusting your search or filter.',
+      );
+    }
+
+    return Column(
+      children: [
+        _searchBar('duties'),
+        _dutyFilterChips(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              for (final duty in filtered)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        child: Icon(
+                          duty.status == DutyStatus.completed
+                              ? Icons.check
+                              : Icons.assignment_outlined,
+                        ),
+                      ),
+                      title: Text(_pointForDuty(state, duty)),
+                      subtitle: Text(
+                        '${_formatDate(duty.dueAt)} • ${_statusLabel(duty.status)}'
+                        '${duty.volunteerId == null ? '' : ' • ${_volunteerName(state, duty.volunteerId!)}'}',
+                      ),
+                      isThreeLine: duty.instructions?.isNotEmpty == true,
+                      trailing: _dutyAction(state, duty),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dutyFilterChips() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilterChip(
+              label: const Text('All'),
+              selected: _dutyFilter == 'all',
+              onSelected: (v) => setState(() => _dutyFilter = 'all'),
+            ),
+            FilterChip(
+              label: const Text('Open'),
+              selected: _dutyFilter == 'open',
+              onSelected: (v) => setState(() => _dutyFilter = 'open'),
+            ),
+            FilterChip(
+              label: const Text('Assigned'),
+              selected: _dutyFilter == 'assigned',
+              onSelected: (v) => setState(() => _dutyFilter = 'assigned'),
+            ),
+            FilterChip(
+              label: const Text('In Progress'),
+              selected: _dutyFilter == 'inProgress',
+              onSelected: (v) => setState(() => _dutyFilter = 'inProgress'),
+            ),
+            FilterChip(
+              label: const Text('Completed'),
+              selected: _dutyFilter == 'completed',
+              onSelected: (v) => setState(() => _dutyFilter = 'completed'),
+            ),
+            FilterChip(
+              label: const Text('Missed'),
+              selected: _dutyFilter == 'missed',
+              onSelected: (v) => setState(() => _dutyFilter = 'missed'),
+            ),
+            FilterChip(
+              label: const Text('Cancelled'),
+              selected: _dutyFilter == 'cancelled',
+              onSelected: (v) => setState(() => _dutyFilter = 'cancelled'),
+            ),
+          ],
+        ),
+      );
 
   Widget? _dutyAction(StraySparkState state, Duty duty) {
     switch (duty.status) {
@@ -340,119 +593,277 @@ class _ManagementScreenState extends State<ManagementScreen> {
   }
 
   Widget _supplies(StraySparkState state) {
-    if (state.supplies.isEmpty) {
+    final filtered = state.supplies.where((s) {
+      final matchesSearch =
+          s.name.toLowerCase().contains(_searchText.toLowerCase()) ||
+          s.category.toLowerCase().contains(_searchText.toLowerCase());
+      final matchesActive = switch (_supplyFilter) {
+        'active' => s.isActive,
+        'inactive' => !s.isActive,
+        _ => true,
+      };
+      final matchesCategory = _supplyCategoryFilter == 'all' ||
+          s.category == _supplyCategoryFilter;
+      return matchesSearch && matchesActive && matchesCategory;
+    }).toList();
+
+    if (filtered.isEmpty) {
       return _empty(
-        'No supplies yet',
-        'Add food, water, or other supplies to track stock by point.',
+        'No supplies found',
+        'Try adjusting your search or filter.',
       );
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+
+    return Column(
       children: [
-        for (final supply in state.supplies)
-          Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ListTile(
-                  leading: const CircleAvatar(
-                    child: Icon(Icons.inventory_2_outlined),
-                  ),
-                  title: Text(supply.name),
-                  subtitle: Text(
-                    '${supply.category} • ${supply.unit}${supply.isActive ? '' : ' • Inactive'}',
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+        _searchBar('supplies'),
+        _supplyFilterChips(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              for (final supply in filtered)
+                Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        tooltip: 'Record stock at a feeding point',
-                        icon: const Icon(Icons.add_box_outlined),
-                        onPressed: () => _showStockDialog(supply: supply),
+                      ListTile(
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.inventory_2_outlined),
+                        ),
+                        title: Text(supply.name),
+                        subtitle: Text(
+                          '${supply.category} • ${supply.unit}${supply.isActive ? '' : ' • Inactive'}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Record stock at a feeding point',
+                              icon: const Icon(Icons.add_box_outlined),
+                              onPressed: () => _showStockDialog(supply: supply),
+                            ),
+                          ],
+                        ),
+                        onTap: () => Navigator.of(context).pushNamed(
+                          AppRoutes.supplyProfile,
+                          arguments: supply.id,
+                        ),
                       ),
+                      for (final item in state.stock.where(
+                        (stock) => stock.supplyId == supply.id,
+                      ))
+                        ListTile(
+                          dense: true,
+                          leading: Icon(
+                            item.quantityOnHand <= item.lowStockAt
+                                ? Icons.warning_amber_outlined
+                                : Icons.inventory_outlined,
+                          ),
+                          title: Text(item.feedingPointName),
+                          subtitle: Text(
+                            '${item.quantityOnHand} ${item.unit} on hand'
+                            '${item.quantityOnHand <= item.lowStockAt ? ' • Low stock' : ''}',
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'Update stock',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _showStockDialog(
+                              supply: supply,
+                              pointId: item.feedingPointId,
+                              quantity: item.quantityOnHand,
+                              lowStockAt: item.lowStockAt,
+                            ),
+                          ),
+                        ),
+                      if (state.stock.every((stock) => stock.supplyId != supply.id))
+                        const ListTile(
+                          dense: true,
+                          title: Text('No feeding-point stock recorded'),
+                        ),
                     ],
                   ),
-                  onTap: () => Navigator.of(context).pushNamed(
-                    AppRoutes.supplyProfile,
-                    arguments: supply.id,
-                  ),
                 ),
-                for (final item in state.stock.where(
-                  (stock) => stock.supplyId == supply.id,
-                ))
-                  ListTile(
-                    dense: true,
-                    leading: Icon(
-                      item.quantityOnHand <= item.lowStockAt
-                          ? Icons.warning_amber_outlined
-                          : Icons.inventory_outlined,
-                    ),
-                    title: Text(item.feedingPointName),
-                    subtitle: Text(
-                      '${item.quantityOnHand} ${item.unit} on hand'
-                      '${item.quantityOnHand <= item.lowStockAt ? ' • Low stock' : ''}',
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Update stock',
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: () => _showStockDialog(
-                        supply: supply,
-                        pointId: item.feedingPointId,
-                        quantity: item.quantityOnHand,
-                        lowStockAt: item.lowStockAt,
-                      ),
-                    ),
-                  ),
-                if (state.stock.every((stock) => stock.supplyId != supply.id))
-                  const ListTile(
-                    dense: true,
-                    title: Text('No feeding-point stock recorded'),
-                  ),
-              ],
-            ),
+            ],
           ),
+        ),
       ],
     );
   }
 
+  Widget _supplyFilterChips() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilterChip(
+                    label: const Text('All'),
+                    selected: _supplyFilter == 'all',
+                    onSelected: (v) => setState(() => _supplyFilter = 'all'),
+                  ),
+                  FilterChip(
+                    label: const Text('Active'),
+                    selected: _supplyFilter == 'active',
+                    onSelected: (v) => setState(() => _supplyFilter = 'active'),
+                  ),
+                  FilterChip(
+                    label: const Text('Inactive'),
+                    selected: _supplyFilter == 'inactive',
+                    onSelected: (v) => setState(() => _supplyFilter = 'inactive'),
+                  ),
+                ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(left: 4, bottom: 8),
+              child: Text('Category:'),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilterChip(
+                  label: const Text('All'),
+                  selected: _supplyCategoryFilter == 'all',
+                  onSelected: (v) => setState(() => _supplyCategoryFilter = 'all'),
+                ),
+                FilterChip(
+                  label: const Text('Food'),
+                  selected: _supplyCategoryFilter == 'food',
+                  onSelected: (v) => setState(() => _supplyCategoryFilter = 'food'),
+                ),
+                FilterChip(
+                  label: const Text('Water'),
+                  selected: _supplyCategoryFilter == 'water',
+                  onSelected: (v) => setState(() => _supplyCategoryFilter = 'water'),
+                ),
+                FilterChip(
+                  label: const Text('Containers'),
+                  selected: _supplyCategoryFilter == 'containers',
+                  onSelected: (v) =>
+                      setState(() => _supplyCategoryFilter = 'containers'),
+                ),
+                FilterChip(
+                  label: const Text('Other'),
+                  selected: _supplyCategoryFilter == 'other',
+                  onSelected: (v) => setState(() => _supplyCategoryFilter = 'other'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
   Widget _history(StraySparkState state) {
-    final duties = [...state.duties]..sort(
-      (a, b) => b.dueAt.compareTo(a.dueAt),
-    );
-    if (duties.isEmpty) {
+    final filtered = state.duties.where((d) {
+      final matchesSearch =
+          _pointForDuty(state, d).toLowerCase().contains(_searchText.toLowerCase()) ||
+          _volunteerName(state, d.volunteerId ?? -1)
+              .toLowerCase()
+              .contains(_searchText.toLowerCase()) ||
+          (d.instructions ?? '')
+              .toLowerCase()
+              .contains(_searchText.toLowerCase());
+      final matchesFilter = switch (_historyFilter) {
+        'completed' => d.status == DutyStatus.completed,
+        'missed' => d.status == DutyStatus.missed,
+        'cancelled' => d.status == DutyStatus.cancelled,
+        'open' => d.status == DutyStatus.open,
+        'assigned' => d.status == DutyStatus.assigned,
+        'inProgress' => d.status == DutyStatus.inProgress,
+        _ => true,
+      };
+      return matchesSearch && matchesFilter;
+    }).toList()..sort((a, b) => b.dueAt.compareTo(a.dueAt));
+
+    if (filtered.isEmpty) {
       return _empty(
-        'No activities yet',
-        'Create schedules and complete duties to see history here.',
+        'No activities found',
+        'Try adjusting your search or filter.',
       );
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+
+    return Column(
       children: [
-        for (final duty in duties)
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                child: Icon(
-                  duty.status == DutyStatus.completed
-                      ? Icons.check_circle
-                      : duty.status == DutyStatus.missed ||
-                          duty.status == DutyStatus.cancelled
-                          ? Icons.cancel
-                          : Icons.access_time,
+        _searchBar('history'),
+        _historyFilterChips(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              for (final duty in filtered)
+                Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      child: Icon(
+                        duty.status == DutyStatus.completed
+                            ? Icons.check_circle
+                            : duty.status == DutyStatus.missed ||
+                                duty.status == DutyStatus.cancelled
+                                ? Icons.cancel
+                                : Icons.access_time,
+                      ),
+                    ),
+                    title: Text(_pointForDuty(state, duty)),
+                    subtitle: Text(
+                      '${duty.volunteerId == null ? 'Unassigned' : _volunteerName(state, duty.volunteerId!)} • '
+                      '${_formatDate(duty.dueAt)} • ${_statusLabel(duty.status)}'
+                      '${duty.instructions?.isNotEmpty == true ? '\n${duty.instructions}' : ''}',
+                    ),
+                    isThreeLine: duty.instructions?.isNotEmpty == true,
+                  ),
                 ),
-              ),
-              title: Text(_pointForDuty(state, duty)),
-              subtitle: Text(
-                '${duty.volunteerId == null ? 'Unassigned' : _volunteerName(state, duty.volunteerId!)} • '
-                '${_formatDate(duty.dueAt)} • ${_statusLabel(duty.status)}'
-                '${duty.instructions?.isNotEmpty == true ? '\n${duty.instructions}' : ''}',
-              ),
-              isThreeLine: duty.instructions?.isNotEmpty == true,
-            ),
+            ],
           ),
+        ),
       ],
     );
   }
+
+  String _historyFilter = 'all'; // all, completed, missed, cancelled, open, assigned, inProgress
+
+  Widget _historyFilterChips() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilterChip(
+              label: const Text('All'),
+              selected: _historyFilter == 'all',
+              onSelected: (v) => setState(() => _historyFilter = 'all'),
+            ),
+            FilterChip(
+              label: const Text('Completed'),
+              selected: _historyFilter == 'completed',
+              onSelected: (v) => setState(() => _historyFilter = 'completed'),
+            ),
+            FilterChip(
+              label: const Text('Pending'),
+              selected: _historyFilter == 'open' ||
+                  _historyFilter == 'assigned' ||
+                  _historyFilter == 'inProgress',
+              onSelected: (v) => setState(() => _historyFilter = 'pending'),
+            ),
+            FilterChip(
+              label: const Text('Missed'),
+              selected: _historyFilter == 'missed',
+              onSelected: (v) => setState(() => _historyFilter = 'missed'),
+            ),
+            FilterChip(
+              label: const Text('Cancelled'),
+              selected: _historyFilter == 'cancelled',
+              onSelected: (v) => setState(() => _historyFilter = 'cancelled'),
+            ),
+          ],
+        ),
+      );
 
   Widget _empty(String title, String detail) => Center(
     child: Padding(
