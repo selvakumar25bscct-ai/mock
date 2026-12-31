@@ -457,7 +457,19 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return Column(
       children: [
         _searchBar('duties'),
-        _dutyFilterChips(),
+        _filterChips(
+          selectedValue: _dutyFilter,
+          onChanged: (v) => setState(() => _dutyFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('open', 'Open'),
+            MapEntry('assigned', 'Assigned'),
+            MapEntry('inProgress', 'In Progress'),
+            MapEntry('completed', 'Completed'),
+            MapEntry('missed', 'Missed'),
+            MapEntry('cancelled', 'Cancelled'),
+          ],
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Align(
