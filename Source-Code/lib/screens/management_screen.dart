@@ -570,7 +570,26 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return Column(
       children: [
         _searchBar('supplies'),
-        _supplyFilterChips(),
+        _filterChips(
+          selectedValue: _supplyFilter,
+          onChanged: (v) => setState(() => _supplyFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('active', 'Active'),
+            MapEntry('inactive', 'Inactive'),
+          ],
+        ),
+        _filterChips(
+          selectedValue: _supplyCategoryFilter,
+          onChanged: (v) => setState(() => _supplyCategoryFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('food', 'Food'),
+            MapEntry('water', 'Water'),
+            MapEntry('containers', 'Containers'),
+            MapEntry('other', 'Other'),
+          ],
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
