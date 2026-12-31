@@ -425,31 +425,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
     );
   }
 
-  Widget _scheduleFilterChips() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilterChip(
-              label: const Text('All'),
-              selected: _scheduleFilter == 'all',
-              onSelected: (v) => setState(() => _scheduleFilter = 'all'),
-            ),
-            FilterChip(
-              label: const Text('Active'),
-              selected: _scheduleFilter == 'active',
-              onSelected: (v) => setState(() => _scheduleFilter = 'active'),
-            ),
-            FilterChip(
-              label: const Text('Inactive'),
-              selected: _scheduleFilter == 'inactive',
-              onSelected: (v) => setState(() => _scheduleFilter = 'inactive'),
-            ),
-          ],
-        ),
-      );
-
   Widget _duties(StraySparkState state) {
     final filtered = state.duties.where((d) {
       final matchesSearch =
