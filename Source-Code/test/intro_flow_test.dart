@@ -12,7 +12,7 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  Future<void> _loginAsAdmin(WidgetTester tester) async {
+  Future<void> loginAsAdmin(WidgetTester tester) async {
     // Wait for splash to finish and login screen to appear
     await tester.pumpAndSettle(const Duration(milliseconds: 1500));
     await tester.tap(find.text('Admin User').first);
@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
 
     // Log in as admin
-    await _loginAsAdmin(tester);
+    await loginAsAdmin(tester);
     expect(find.text('Coordinate care, together.'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());

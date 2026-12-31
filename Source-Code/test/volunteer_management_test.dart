@@ -13,7 +13,7 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  Future<void> _loginAsAdmin(WidgetTester tester) async {
+  Future<void> loginAsAdmin(WidgetTester tester) async {
     // Wait for splash to finish and login screen to appear
     await tester.pumpAndSettle(const Duration(milliseconds: 1500));
     await tester.tap(find.text('Admin User').first);
@@ -30,7 +30,7 @@ void main() {
     await tester.runAsync(state.initialize);
 
     await tester.pumpWidget(StraySparkApp(state: state, showIntro: false));
-    await _loginAsAdmin(tester);
+    await loginAsAdmin(tester);
 
     // Navigate to Volunteers
     await tester.tap(find.byTooltip('Open navigation'));
