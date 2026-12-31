@@ -813,6 +813,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
         'open' => d.status == DutyStatus.open,
         'assigned' => d.status == DutyStatus.assigned,
         'inProgress' => d.status == DutyStatus.inProgress,
+        'pending' =>
+            d.status == DutyStatus.open ||
+            d.status == DutyStatus.assigned ||
+            d.status == DutyStatus.inProgress,
         _ => true,
       };
       return matchesSearch && matchesFilter;
