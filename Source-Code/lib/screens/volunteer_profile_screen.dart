@@ -105,11 +105,12 @@ class VolunteerProfileScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Volunteer profile'),
             actions: [
-              IconButton(
-                tooltip: 'Edit profile',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editVolunteer(context, volunteer),
-              ),
+              if (state.canWrite)
+                IconButton(
+                  tooltip: 'Edit profile',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _editVolunteer(context, volunteer),
+                ),
             ],
           ),
           body: ListView(
@@ -187,21 +188,25 @@ class VolunteerProfileScreen extends StatelessWidget {
               const SizedBox(height: AppTokens.spaceLg),
               Row(
                 children: [
-                  Expanded(
-                    child: AppPrimaryButton(
-                      label: 'Edit profile',
-                      icon: Icons.edit_outlined,
-                      onPressed: () => _editVolunteer(context, volunteer),
+                  if (state.canWrite) ...[
+                    Expanded(
+                      child: AppPrimaryButton(
+                        label: 'Edit profile',
+                        icon: Icons.edit_outlined,
+                        onPressed: () => _editVolunteer(context, volunteer),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppTokens.spaceMd),
+                    const SizedBox(width: AppTokens.spaceMd),
+                  ],
                   Expanded(
                     child: AppSecondaryButton(
                       label: volunteer.isActive ? 'Deactivate' : 'Reactivate',
                       icon: volunteer.isActive
                           ? Icons.pause_circle_outline
                           : Icons.play_circle_outline,
-                      onPressed: () => _toggleActive(context, volunteer),
+                      onPressed: state.canWrite
+                          ? () => _toggleActive(context, volunteer)
+                          : null,
                     ),
                   ),
                 ],

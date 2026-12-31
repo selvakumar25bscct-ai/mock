@@ -120,11 +120,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
   }
 
   bool get _canAdd => switch (widget.section) {
-    StraySparkSection.volunteers ||
-    StraySparkSection.feedingPoints ||
-    StraySparkSection.schedules ||
-    StraySparkSection.duties ||
-    StraySparkSection.supplies => true,
+    StraySparkSection.volunteers || StraySparkSection.feedingPoints || StraySparkSection.schedules || StraySparkSection.supplies => widget.state.canWrite,
+    StraySparkSection.duties => widget.state.canWrite,
     _ => false,
   };
 
@@ -474,13 +471,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Align(
             alignment: Alignment.centerRight,
-            child: AppPrimaryButton(
-              label: 'Assign volunteers',
-              icon: Icons.assignment_turned_in,
-              onPressed: () => Navigator.of(context).pushNamed(
-                AppRoutes.dutyAssignment,
-              ),
-            ),
+            child: widget.state.canWrite
+                ? AppPrimaryButton(
+                    label: 'Assign volunteers',
+                    icon: Icons.assignment_turned_in,
+                    onPressed: () => Navigator.of(context).pushNamed(
+                      AppRoutes.dutyAssignment,
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ),
         Expanded(
@@ -517,27 +516,40 @@ class _ManagementScreenState extends State<ManagementScreen> {
   }
 
   Widget? _dutyAction(StraySparkState state, Duty duty) {
+    final currentUserId = state.currentUser?.id;
+    final isVolunteer = state.isVolunteer;
+    final isAssignedToCurrentUser = duty.volunteerId == currentUserId;
+
     switch (duty.status) {
       case DutyStatus.open:
-        return TextButton(
-          onPressed: () => _showClaimDialog(duty),
-          child: const Text('Assign'),
-        );
+        if (state.canWrite) {
+          return TextButton(
+            onPressed: () => _showClaimDialog(duty),
+            child: const Text('Assign'),
+          );
+        }
+        return null;
       case DutyStatus.assigned:
-        return TextButton(
-          onPressed: () => _run(
-            () => state.startDuty(
-              dutyId: duty.id!,
-              volunteerId: duty.volunteerId!,
+        if (state.canWrite || (isVolunteer && isAssignedToCurrentUser)) {
+          return TextButton(
+            onPressed: () => _run(
+              () => state.startDuty(
+                dutyId: duty.id!,
+                volunteerId: duty.volunteerId!,
+              ),
             ),
-          ),
-          child: const Text('Start'),
-        );
+            child: const Text('Start'),
+          );
+        }
+        return null;
       case DutyStatus.inProgress:
-        return TextButton(
-          onPressed: () => _showCompletionDialog(state, duty),
-          child: const Text('Complete'),
-        );
+        if (state.canWrite || (isVolunteer && isAssignedToCurrentUser)) {
+          return TextButton(
+            onPressed: () => _showCompletionDialog(state, duty),
+            child: const Text('Complete'),
+          );
+        }
+        return null;
       case DutyStatus.completed:
       case DutyStatus.missed:
       case DutyStatus.cancelled:

@@ -12,7 +12,16 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  testWidgets('Paw print splash transitions to onboarding and dashboard', (tester) async {
+  Future<void> _loginAsAdmin(WidgetTester tester) async {
+    // Wait for splash to finish and login screen to appear
+    await tester.pumpAndSettle(const Duration(milliseconds: 1500));
+    await tester.tap(find.text('Admin User').first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Paw print splash transitions to login and dashboard', (
+    tester,
+  ) async {
     final database = StraySparkDatabase(databasePath: inMemoryDatabasePath);
     final state = StraySparkState(
       repository: StraySparkRepository(database: database),
@@ -31,23 +40,14 @@ void main() {
     expect(find.byIcon(Icons.pets), findsOneWidget);
     expect(find.text('StraySpark'), findsOneWidget);
 
-    // Wait for splash timer to advance to onboarding
+    // Wait for splash timer to advance to login
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
-    expect(find.text('Care for Every Feeding Point'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
 
-    // Advance through 3 onboarding slides using reusable buttons
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('Coordinate Volunteers & Duties'), findsOneWidget);
-
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('Local-First & Always Ready'), findsOneWidget);
-
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
-    expect(find.text('Overview'), findsOneWidget);
+    // Log in as admin
+    await _loginAsAdmin(tester);
+    expect(find.text('Coordinate care, together.'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     state.dispose();

@@ -5,7 +5,7 @@ class StraySparkDatabase {
   StraySparkDatabase({this.databasePath});
 
   static const databaseName = 'strayspark.db';
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
   final String? databasePath;
   Future<Database>? _opening;
@@ -21,6 +21,7 @@ class StraySparkDatabase {
       version: schemaVersion,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: _createSchema,
+      onUpgrade: _upgradeSchema,
     );
     _database = database;
     return database;
@@ -42,6 +43,7 @@ class StraySparkDatabase {
         phone TEXT,
         service_area TEXT,
         availability_notes TEXT,
+        role INTEGER NOT NULL DEFAULT 2 CHECK (role IN (0, 1, 2)),
         is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
@@ -141,6 +143,16 @@ class StraySparkDatabase {
         FOREIGN KEY (supply_id) REFERENCES supplies(id) ON DELETE RESTRICT
       )
     ''');
+    await db.execute('''
+      CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+        username TEXT NOT NULL UNIQUE CHECK (length(trim(username)) > 0),
+        role INTEGER NOT NULL DEFAULT 2 CHECK (role IN (0, 1, 2)),
+        is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
     await db.execute(
       'CREATE INDEX idx_schedules_point_weekday ON schedules(feeding_point_id, weekday)',
     );
@@ -153,5 +165,23 @@ class StraySparkDatabase {
     await db.execute(
       'CREATE INDEX idx_visit_history_completed_at ON visit_history(completed_at)',
     );
+  }
+
+  Future<void> _upgradeSchema(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE users (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+          username TEXT NOT NULL UNIQUE CHECK (length(trim(username)) > 0),
+          role INTEGER NOT NULL DEFAULT 2 CHECK (role IN (0, 1, 2)),
+          is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      ''');
+      await db.execute('''
+        ALTER TABLE volunteers ADD COLUMN role INTEGER NOT NULL DEFAULT 2
+      ''');
+    }
   }
 }

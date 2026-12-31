@@ -12,21 +12,26 @@ class BackupMenuButton extends StatelessWidget {
   final StraySparkState state;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Backup and restore',
-    icon: const Icon(Icons.backup_outlined),
-    onSelected: (action) {
-      if (action == 'export') {
-        _export(context);
-      } else {
-        _import(context);
-      }
-    },
-    itemBuilder: (context) => const [
-      PopupMenuItem(value: 'export', child: Text('Export JSON backup')),
-      PopupMenuItem(value: 'import', child: Text('Restore JSON backup')),
-    ],
-  );
+  Widget build(BuildContext context) {
+    if (!state.canBackupRestore) {
+      return const SizedBox.shrink();
+    }
+    return PopupMenuButton<String>(
+      tooltip: 'Backup and restore',
+      icon: const Icon(Icons.backup_outlined),
+      onSelected: (action) {
+        if (action == 'export') {
+          _export(context);
+        } else {
+          _import(context);
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: 'export', child: Text('Export JSON backup')),
+        PopupMenuItem(value: 'import', child: Text('Restore JSON backup')),
+      ],
+    );
+  }
 
   Future<void> _export(BuildContext context) async {
     try {

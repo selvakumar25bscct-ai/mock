@@ -172,6 +172,18 @@ class _DutyAssignmentScreenState extends State<DutyAssignmentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.state.canWrite) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Duty Assignment')),
+        body: Center(
+          child: Text(
+            'You do not have permission to assign duties.',
+            style: TextStyle(fontSize: 16),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Assign volunteers to duties'),

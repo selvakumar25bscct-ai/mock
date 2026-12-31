@@ -178,11 +178,12 @@ class FeedingPointProfileScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Feeding point'),
             actions: [
-              IconButton(
-                tooltip: 'Edit feeding point',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editFeedingPoint(context, point),
-              ),
+              if (state.canWrite)
+                IconButton(
+                  tooltip: 'Edit feeding point',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _editFeedingPoint(context, point),
+                ),
             ],
           ),
           body: ListView(
@@ -237,21 +238,25 @@ class FeedingPointProfileScreen extends StatelessWidget {
                       const SizedBox(height: AppTokens.spaceLg),
                       Row(
                         children: [
-                          Expanded(
-                            child: AppPrimaryButton(
-                              label: 'Edit feeding point',
-                              icon: Icons.edit_outlined,
-                              onPressed: () => _editFeedingPoint(context, point),
+                          if (state.canWrite) ...[
+                            Expanded(
+                              child: AppPrimaryButton(
+                                label: 'Edit feeding point',
+                                icon: Icons.edit_outlined,
+                                onPressed: () => _editFeedingPoint(context, point),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: AppTokens.spaceMd),
+                            const SizedBox(width: AppTokens.spaceMd),
+                          ],
                           Expanded(
                             child: AppSecondaryButton(
                               label: point.isActive ? 'Deactivate' : 'Reactivate',
                               icon: point.isActive
                                   ? Icons.pause_circle_outline
                                   : Icons.play_circle_outline,
-                              onPressed: () => _toggleActive(context, point),
+                              onPressed: state.canWrite
+                                  ? () => _toggleActive(context, point)
+                                  : null,
                             ),
                           ),
                         ],

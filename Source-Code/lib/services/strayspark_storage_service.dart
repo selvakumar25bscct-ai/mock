@@ -10,6 +10,7 @@ class StraySparkStorageService {
 
   static const backupFormat = 'strayspark-json-backup';
   static const _tableOrder = [
+    'users',
     'volunteers',
     'feeding_points',
     'supplies',
@@ -28,14 +29,24 @@ class StraySparkStorageService {
     'supplies',
     'feeding_points',
     'volunteers',
+    'users',
   ];
   static const _columns = <String, Set<String>>{
+    'users': {
+      'id',
+      'name',
+      'username',
+      'role',
+      'is_active',
+      'created_at',
+    },
     'volunteers': {
       'id',
       'name',
       'phone',
       'service_area',
       'availability_notes',
+      'role',
       'is_active',
       'created_at',
     },

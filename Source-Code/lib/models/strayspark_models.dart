@@ -33,6 +33,7 @@ class Volunteer {
     this.phone,
     this.serviceArea,
     this.availabilityNotes,
+    this.role = UserRole.volunteer,
     this.isActive = true,
   });
 
@@ -41,6 +42,7 @@ class Volunteer {
   final String? phone;
   final String? serviceArea;
   final String? availabilityNotes;
+  final UserRole role;
   final bool isActive;
 
   Map<String, Object?> toMap() => {
@@ -49,6 +51,7 @@ class Volunteer {
     'phone': phone,
     'service_area': serviceArea,
     'availability_notes': availabilityNotes,
+    'role': role.index,
     'is_active': isActive ? 1 : 0,
   };
 
@@ -58,6 +61,7 @@ class Volunteer {
     phone: map['phone'] as String?,
     serviceArea: map['service_area'] as String?,
     availabilityNotes: map['availability_notes'] as String?,
+    role: UserRole.values[map['role'] as int],
     isActive: map['is_active'] == 1,
   );
 }
@@ -336,3 +340,67 @@ String _dateOnly(DateTime value) =>
     '${value.year.toString().padLeft(4, '0')}-'
     '${value.month.toString().padLeft(2, '0')}-'
     '${value.day.toString().padLeft(2, '0')}';
+
+/// User roles for role-based access control in StraySpark.
+enum UserRole {
+  admin,
+  coordinator,
+  volunteer;
+
+  /// Human-readable display name for the role.
+  String get displayName => switch (this) {
+    UserRole.admin => 'Administrator',
+    UserRole.coordinator => 'Coordinator',
+    UserRole.volunteer => 'Volunteer',
+  };
+
+  /// Short description of what the role can do.
+  String get description => switch (this) {
+    UserRole.admin => 'Full access to all features and data.',
+    UserRole.coordinator => 'Manage volunteers, points, schedules, supplies, and duties.',
+    UserRole.volunteer => 'View points and duties, mark duties complete.',
+  };
+
+  /// Whether this role can create, edit, and delete records.
+  bool get canWrite => this != UserRole.volunteer;
+
+  /// Whether this role can manage users and perform backups.
+  bool get canManageUsers => this == UserRole.admin;
+
+  /// Whether this role can access backup/restore.
+  bool get canBackupRestore => this == UserRole.admin;
+}
+
+/// Application user with role-based access control.
+class User {
+  const User({
+    this.id,
+    required this.name,
+    required this.username,
+    required this.role,
+    this.isActive = true,
+  });
+
+  final int? id;
+  final String name;
+  final String username;
+  final UserRole role;
+  final bool isActive;
+
+  Map<String, Object?> toMap() => {
+    if (id != null) 'id': id,
+    'name': name.trim(),
+    'username': username.trim(),
+    'role': role.index,
+    'is_active': isActive ? 1 : 0,
+  };
+
+  factory User.fromMap(Map<String, Object?> map) => User(
+    id: map['id'] as int,
+    name: map['name'] as String,
+    username: map['username'] as String,
+    role: UserRole.values[map['role'] as int],
+    isActive: map['is_active'] == 1,
+  );
+}
+

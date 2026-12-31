@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/strayspark_models.dart';
 import 'models/strayspark_section.dart';
 import 'providers/strayspark_state.dart';
 import 'routes/app_routes.dart';
+import 'screens/login_screen.dart';
 import 'screens/management_screen.dart';
-import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_feedback.dart';
@@ -26,7 +27,7 @@ class StraySparkApp extends StatefulWidget {
   State<StraySparkApp> createState() => _StraySparkAppState();
 }
 
-enum _IntroStage { splash, onboarding, ready }
+enum _IntroStage { splash, login, ready }
 
 class _StraySparkAppState extends State<StraySparkApp> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -36,7 +37,42 @@ class _StraySparkAppState extends State<StraySparkApp> {
   late _IntroStage _introStage;
   final List<StraySparkSection> _sectionHistory = [StraySparkSection.overview];
 
-  StraySparkSection get _selectedSection => _sectionHistory.last;
+  User? get _currentUser => _state.currentUser;
+
+  List<StraySparkSection> get _availableSections {
+    final role = _currentUser?.role;
+    if (role == null) return [StraySparkSection.overview];
+    switch (role) {
+      case UserRole.admin:
+        return StraySparkSection.values;
+      case UserRole.coordinator:
+        return [
+          StraySparkSection.overview,
+          StraySparkSection.volunteers,
+          StraySparkSection.feedingPoints,
+          StraySparkSection.schedules,
+          StraySparkSection.duties,
+          StraySparkSection.supplies,
+          StraySparkSection.history,
+        ];
+      case UserRole.volunteer:
+        return [
+          StraySparkSection.overview,
+          StraySparkSection.feedingPoints,
+          StraySparkSection.duties,
+          StraySparkSection.history,
+        ];
+    }
+  }
+
+  int get _selectedSectionIndex =>
+      _availableSections.indexOf(_selectedSection);
+
+  StraySparkSection get _selectedSection =>
+      _sectionHistory.lastWhere(
+        (s) => _availableSections.contains(s),
+        orElse: () => _availableSections.first,
+      );
 
   @override
   void initState() {
@@ -44,7 +80,7 @@ class _StraySparkAppState extends State<StraySparkApp> {
     _ownsState = widget.state == null;
     _state = widget.state ?? StraySparkState();
     _initialization = _state.initialize();
-    _introStage = widget.showIntro ? _IntroStage.splash : _IntroStage.ready;
+    _introStage = _IntroStage.splash;
   }
 
   @override
@@ -76,6 +112,16 @@ class _StraySparkAppState extends State<StraySparkApp> {
     }
   }
 
+  Future<void> _handleLogout() async {
+    await _state.logout();
+    if (!mounted) return;
+    setState(() {
+      _introStage = _IntroStage.login;
+      _sectionHistory.clear();
+      _sectionHistory.add(StraySparkSection.overview);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -100,14 +146,15 @@ class _StraySparkAppState extends State<StraySparkApp> {
               duration: widget.splashDuration,
               onFinished: () {
                 if (mounted) {
-                  setState(() => _introStage = _IntroStage.onboarding);
+                  setState(() => _introStage = _IntroStage.login);
                 }
               },
             );
           }
-          if (_introStage == _IntroStage.onboarding) {
-            return OnboardingScreen(
-              onComplete: () => setState(() => _introStage = _IntroStage.ready),
+          if (!_state.isLoggedIn) {
+            return LoginScreen(
+              state: _state,
+              onLogin: () => setState(() => _introStage = _IntroStage.ready),
             );
           }
           return ListenableBuilder(
@@ -123,7 +170,10 @@ class _StraySparkAppState extends State<StraySparkApp> {
                 key: _scaffoldKey,
                 appBar: AppBar(
                   title: Text(_selectedSection.label),
-                  actions: [BackupMenuButton(state: _state)],
+                  actions: [
+                    if (_state.canBackupRestore)
+                      BackupMenuButton(state: _state),
+                  ],
                   leading: _sectionHistory.length > 1
                       ? IconButton(
                           tooltip: 'Back',
@@ -139,27 +189,30 @@ class _StraySparkAppState extends State<StraySparkApp> {
                         ),
                 ),
                 drawer: NavigationDrawer(
-                  selectedIndex: _selectedSection.index,
-                  onDestinationSelected: (index) {
-                    _navigateToSection(StraySparkSection.values[index]);
+                  selectedIndex: _selectedSectionIndex,
+                  onDestinationSelected: (index) async {
+                    if (index >= _availableSections.length) {
+                      // Logout (last item)
+                      Navigator.of(context).pop();
+                      await _handleLogout();
+                      return;
+                    }
+                    _navigateToSection(_availableSections[index]);
                     Navigator.of(context).pop();
                   },
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(28, 16, 16, 8),
-                      child: Text(
-                        'StraySpark',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    for (final section in StraySparkSection.values)
+                    for (final section in _availableSections)
                       NavigationDrawerDestination(
                         icon: Icon(section.icon),
                         label: Text(section.label),
                       ),
+                    if (_currentUser != null && _currentUser!.role.canManageUsers) ...[
+                      const Divider(),
+                      NavigationDrawerDestination(
+                        icon: Icon(Icons.logout),
+                        label: Text('Logout'),
+                      ),
+                    ],
                   ],
                 ),
                 body: ManagementScreen(state: _state, section: _selectedSection),

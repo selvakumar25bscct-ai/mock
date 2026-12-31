@@ -12,6 +12,14 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
+  Future<void> _loginAsAdmin(WidgetTester tester) async {
+    // Wait for splash to finish and login screen to appear
+    await tester.pumpAndSettle(const Duration(milliseconds: 1500));
+    // Tap on the admin user
+    await tester.tap(find.text('Admin User').first);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('StraySpark opens its local dashboard and navigation', (
     tester,
   ) async {
@@ -22,7 +30,7 @@ void main() {
     await tester.runAsync(state.initialize);
 
     await tester.pumpWidget(StraySparkApp(state: state, showIntro: false));
-    await tester.pumpAndSettle();
+    await _loginAsAdmin(tester);
 
     expect(find.text('Coordinate care, together.'), findsOneWidget);
     expect(find.text('Local-first storage'), findsOneWidget);

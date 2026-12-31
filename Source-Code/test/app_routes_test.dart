@@ -14,6 +14,13 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
+  Future<void> _loginAsAdmin(WidgetTester tester) async {
+    // Wait for splash to finish and login screen to appear
+    await tester.pumpAndSettle(const Duration(milliseconds: 1500));
+    await tester.tap(find.text('Admin User').first);
+    await tester.pumpAndSettle();
+  }
+
   test('AppRoutes maps all StraySparkSection values bidirectionally', () {
     for (final section in StraySparkSection.values) {
       final route = AppRoutes.routeForSection(section);
@@ -22,7 +29,8 @@ void main() {
     expect(AppRoutes.sectionForRoute('/unknown-future-screen'), isNull);
   });
 
-  testWidgets('Back navigation returns from secondary section to Overview', (tester) async {
+  testWidgets('Back navigation returns from secondary section to Overview',
+      (tester) async {
     final database = StraySparkDatabase(databasePath: inMemoryDatabasePath);
     final state = StraySparkState(
       repository: StraySparkRepository(database: database),
@@ -30,9 +38,9 @@ void main() {
     await tester.runAsync(state.initialize);
 
     await tester.pumpWidget(StraySparkApp(state: state, showIntro: false));
-    await tester.pumpAndSettle();
+    await _loginAsAdmin(tester);
 
-    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Coordinate care, together.'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation'));
     await tester.pumpAndSettle();

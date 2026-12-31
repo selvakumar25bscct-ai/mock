@@ -22,6 +22,8 @@ class StraySparkState extends ChangeNotifier {
   List<FeedingSchedule> _schedules = const [];
   List<Duty> _duties = const [];
   List<VisitHistory> _visitHistory = const [];
+  List<User> _users = const [];
+  User? _currentUser;
   bool _isLoaded = false;
 
   List<Volunteer> get volunteers => List.unmodifiable(_volunteers);
@@ -31,6 +33,15 @@ class StraySparkState extends ChangeNotifier {
   List<FeedingSchedule> get schedules => List.unmodifiable(_schedules);
   List<Duty> get duties => List.unmodifiable(_duties);
   List<VisitHistory> get visitHistory => List.unmodifiable(_visitHistory);
+  List<User> get users => List.unmodifiable(_users);
+  User? get currentUser => _currentUser;
+  bool get isLoggedIn => _currentUser != null;
+  bool get isAdmin => _currentUser?.role == UserRole.admin;
+  bool get isCoordinator => _currentUser?.role == UserRole.coordinator;
+  bool get isVolunteer => _currentUser?.role == UserRole.volunteer;
+  bool get canWrite => _currentUser?.role.canWrite ?? false;
+  bool get canManageUsers => _currentUser?.role.canManageUsers ?? false;
+  bool get canBackupRestore => _currentUser?.role.canBackupRestore ?? false;
   bool get isLoaded => _isLoaded;
 
   Future<void> initialize() async {
@@ -42,6 +53,7 @@ class StraySparkState extends ChangeNotifier {
 
   Future<void> refresh() async {
     final results = await Future.wait<Object>([
+      _repository.users.getAll(),
       _repository.volunteers.getAll(),
       _repository.feedingPoints.getAll(),
       _repository.supplies.getAll(),
@@ -51,13 +63,21 @@ class StraySparkState extends ChangeNotifier {
       _repository.history.getAll(),
     ]);
 
-    _volunteers = results[0] as List<Volunteer>;
-    _feedingPoints = results[1] as List<FeedingPoint>;
-    _supplies = results[2] as List<Supply>;
-    _stock = results[3] as List<PointSupplyStock>;
-    _schedules = results[4] as List<FeedingSchedule>;
-    _duties = results[5] as List<Duty>;
-    _visitHistory = results[6] as List<VisitHistory>;
+    _users = results[0] as List<User>;
+    _volunteers = results[1] as List<Volunteer>;
+    _feedingPoints = results[2] as List<FeedingPoint>;
+    _supplies = results[3] as List<Supply>;
+    _stock = results[4] as List<PointSupplyStock>;
+    _schedules = results[5] as List<FeedingSchedule>;
+    _duties = results[6] as List<Duty>;
+    _visitHistory = results[7] as List<VisitHistory>;
+
+    // Seed default users if none exist
+    if (_users.isEmpty) {
+      await _seedDefaultUsers();
+      _users = await _repository.users.getAll();
+    }
+
     notifyListeners();
   }
 
@@ -175,6 +195,62 @@ class StraySparkState extends ChangeNotifier {
       suppliesUsed: suppliesUsed,
     ),
   );
+
+  Future<void> _seedDefaultUsers() async {
+    await _repository.users.create(
+      User(
+        name: 'Admin User',
+        username: 'admin',
+        role: UserRole.admin,
+        isActive: true,
+      ),
+    );
+    await _repository.users.create(
+      User(
+        name: 'Coordinator User',
+        username: 'coordinator',
+        role: UserRole.coordinator,
+        isActive: true,
+      ),
+    );
+    await _repository.users.create(
+      User(
+        name: 'Volunteer User',
+        username: 'volunteer',
+        role: UserRole.volunteer,
+        isActive: true,
+      ),
+    );
+  }
+
+  Future<void> loginAs(int userId) async {
+    final user = _users.where((u) => u.id == userId).firstOrNull;
+    if (user == null) {
+      throw StateError('User not found.');
+    }
+    if (!user.isActive) {
+      throw StateError('This user account is inactive.');
+    }
+    _currentUser = user;
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    _currentUser = null;
+    notifyListeners();
+  }
+
+  Future<int> addUser(User user) =>
+      _mutate(() => _repository.users.create(user));
+
+  Future<void> updateUser(int id, User user) =>
+      _mutate(() => _repository.users.update(id, user));
+
+  Future<void> setUserActive(int id, bool isActive) =>
+      _mutate(() => _repository.users.setActive(id, isActive));
+
+  Future<void> deleteUser(int id) =>
+      _mutate(() => _repository.users.delete(id));
 
   Future<String> createJsonBackup() => _storage.exportJson();
 

@@ -186,11 +186,12 @@ class SupplyProfileScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Supply'),
             actions: [
-              IconButton(
-                tooltip: 'Edit supply',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editSupply(context, supply),
-              ),
+              if (state.canWrite)
+                IconButton(
+                  tooltip: 'Edit supply',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _editSupply(context, supply),
+                ),
             ],
           ),
           body: ListView(
@@ -277,21 +278,25 @@ class SupplyProfileScreen extends StatelessWidget {
                       const SizedBox(height: AppTokens.spaceLg),
                       Row(
                         children: [
-                          Expanded(
-                            child: AppPrimaryButton(
-                              label: 'Edit supply',
-                              icon: Icons.edit_outlined,
-                              onPressed: () => _editSupply(context, supply),
+                          if (state.canWrite) ...[
+                            Expanded(
+                              child: AppPrimaryButton(
+                                label: 'Edit supply',
+                                icon: Icons.edit_outlined,
+                                onPressed: () => _editSupply(context, supply),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: AppTokens.spaceMd),
+                            const SizedBox(width: AppTokens.spaceMd),
+                          ],
                           Expanded(
                             child: AppSecondaryButton(
                               label: supply.isActive ? 'Deactivate' : 'Reactivate',
                               icon: supply.isActive
                                   ? Icons.pause_circle_outline
                                   : Icons.play_circle_outline,
-                              onPressed: () => _toggleActive(context, supply),
+                              onPressed: state.canWrite
+                                  ? () => _toggleActive(context, supply)
+                                  : null,
                             ),
                           ),
                         ],

@@ -234,11 +234,12 @@ class ScheduleProfileScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Schedule'),
             actions: [
-              IconButton(
-                tooltip: 'Edit schedule',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editSchedule(context, schedule),
-              ),
+              if (state.canWrite)
+                IconButton(
+                  tooltip: 'Edit schedule',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _editSchedule(context, schedule),
+                ),
             ],
           ),
           body: ListView(
@@ -300,14 +301,16 @@ class ScheduleProfileScreen extends StatelessWidget {
                       const SizedBox(height: AppTokens.spaceLg),
                       Row(
                         children: [
-                          Expanded(
-                            child: AppPrimaryButton(
-                              label: 'Edit schedule',
-                              icon: Icons.edit_outlined,
-                              onPressed: () => _editSchedule(context, schedule),
+                          if (state.canWrite) ...[
+                            Expanded(
+                              child: AppPrimaryButton(
+                                label: 'Edit schedule',
+                                icon: Icons.edit_outlined,
+                                onPressed: () => _editSchedule(context, schedule),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: AppTokens.spaceMd),
+                            const SizedBox(width: AppTokens.spaceMd),
+                          ],
                           Expanded(
                             child: AppSecondaryButton(
                               label:
@@ -315,7 +318,9 @@ class ScheduleProfileScreen extends StatelessWidget {
                               icon: schedule.isActive
                                   ? Icons.pause_circle_outline
                                   : Icons.play_circle_outline,
-                              onPressed: () => _toggleActive(context, schedule),
+                              onPressed: state.canWrite
+                                  ? () => _toggleActive(context, schedule)
+                                  : null,
                             ),
                           ),
                         ],

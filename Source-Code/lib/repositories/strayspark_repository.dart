@@ -3,6 +3,7 @@ import 'duty_repository.dart';
 import 'feeding_point_repository.dart';
 import 'schedule_repository.dart';
 import 'supply_repository.dart';
+import 'user_repository.dart';
 import 'visit_history_repository.dart';
 import 'volunteer_repository.dart';
 
@@ -19,7 +20,8 @@ class StraySparkRepository {
       supplies = SupplyRepository(database),
       schedules = ScheduleRepository(database),
       duties = DutyRepository(database),
-      history = VisitHistoryRepository(database);
+      history = VisitHistoryRepository(database),
+      users = UserRepository(database);
 
   final StraySparkDatabase database;
   final VolunteerRepository volunteers;
@@ -28,4 +30,5 @@ class StraySparkRepository {
   final ScheduleRepository schedules;
   final DutyRepository duties;
   final VisitHistoryRepository history;
+  final UserRepository users;
 }
