@@ -2,6 +2,24 @@
 
 All notable commit-by-commit progressions for this project are documented in this file (most recent first).
 
+## [40b9856] - 2026-12-31 15:30:00 IST
+
+- **Progression**: `0d7eb0f` --> `40b9856`
+- **Old Commit Hash**: `0d7eb0f`
+- **New Commit Hash**: `40b9856`
+- **Timestamp (IST)**: `2026-12-31 15:30:00 IST`
+- **Commit Message**: `v4`
+
+### Progression Summary
+Added reusable search and filters for volunteers, feeding points, schedules, supplies, and history sections. Each section has a search bar plus status/category filter chips with instant list filtering and empty-state messages. Connected DutyAssignmentScreen route ('/duties/assign') to the duties section via an 'Assign volunteers' button. Scanned all screens, widgets, models, services, repositories, and storage; verified end-to-end integration. All features verified with flutter analyze (0 issues) and flutter test (19/19 passing).
+
+### Keylogger Report
+Keylogger logs are ignored and were not included in the primary commit.
+No keylogger log contents were accessed.
+No content-based comparison was performed.
+
+---
+
 ## [0d7eb0f] - 2026-12-31 15:00:00 IST
 
 - **Progression**: `a9e5437` --> `0d7eb0f`
