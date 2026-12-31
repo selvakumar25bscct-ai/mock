@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2cf6070] - 2026-12-31 11:24:48 IST
+
+- **Progression**: `a95a8d8` --> `2cf6070`
+- **Old Commit Hash**: `a95a8d8`
+- **New Commit Hash**: `2cf6070`
+- **Timestamp (IST)**: `2026-12-31 11:24:48 IST`
+- **Commit Message**: `v1`
+
+### Progression Summary
+Added a rainwater yield calculator with metric and imperial inputs, runoff factors, first-flush deduction, and tank recommendations.
+Connected dashboard, calculator, history, and guide screens with shared state and offline saved-plan storage.
+Expanded calculation and widget tests, refreshed project documentation, and added repository commit workflow configuration.
+Ignored Windows keylogger logs so local captures are excluded from commits.
+
+### Keylogger Report
+Keylogger logs are ignored and were not included in the primary commit.
+No keylogger log contents were accessed.
+No content-based comparison was performed.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
