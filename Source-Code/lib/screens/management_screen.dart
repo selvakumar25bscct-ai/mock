@@ -699,7 +699,17 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return Column(
       children: [
         _searchBar('history'),
-        _historyFilterChips(),
+        _filterChips(
+          selectedValue: _historyFilter,
+          onChanged: (v) => setState(() => _historyFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('completed', 'Completed'),
+            MapEntry('pending', 'Pending'),
+            MapEntry('missed', 'Missed'),
+            MapEntry('cancelled', 'Cancelled'),
+          ],
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
