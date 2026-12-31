@@ -382,7 +382,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return Column(
       children: [
         _searchBar('schedules'),
-        _scheduleFilterChips(),
+        _filterChips(
+          selectedValue: _scheduleFilter,
+          onChanged: (v) => setState(() => _scheduleFilter = v!),
+          items: const [
+            MapEntry('all', 'All'),
+            MapEntry('active', 'Active'),
+            MapEntry('inactive', 'Inactive'),
+          ],
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
