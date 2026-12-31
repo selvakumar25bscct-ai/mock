@@ -2,6 +2,24 @@
 
 All notable commit-by-commit progressions for this project are documented in this file (most recent first).
 
+## [1844504] - 2026-12-31 16:00:00 IST
+
+- **Progression**: `6ae5474` --> `1844504`
+- **Old Commit Hash**: `6ae5474`
+- **New Commit Hash**: `1844504`
+- **Timestamp (IST)**: `2026-12-31 16:00:00 IST`
+- **Commit Message**: `security`
+
+### Progression Summary
+Hardened app security across permissions, input validation, and data protection. AndroidManifest now sets usesCleartextTraffic="false", allowBackup="false", and fullBackupContent="false" to block cleartext network traffic and ADB backups — no dangerous permissions are requested since the app is offline-first. Added safeText validator with length limits and control-character rejection, applied maxLength constraints to every text input field across volunteers, feeding points, schedules, supplies, duties, history, and profile screens, and capped the search bar at 100 characters. All features verified with flutter analyze (0 issues) and flutter test (19/19 passing).
+
+### Keylogger Report
+Keylogger logs are ignored and were not included in the primary commit.
+No keylogger log contents were accessed.
+No content-based comparison was performed.
+
+---
+
 ## [6ae5474] - 2026-12-31 15:45:00 IST
 
 - **Progression**: `40b9856` --> `6ae5474`
