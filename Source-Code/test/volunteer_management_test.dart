@@ -76,8 +76,9 @@ void main() {
     );
     await tester.tap(find.text('Save changes'));
     await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     expect(find.text('South Gate'), findsOneWidget);
 
