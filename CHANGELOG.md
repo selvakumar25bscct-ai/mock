@@ -2,6 +2,24 @@
 
 All notable commit-by-commit progressions for this project are documented in this file (most recent first).
 
+## [6ae5474] - 2026-12-31 15:45:00 IST
+
+- **Progression**: `40b9856` --> `6ae5474`
+- **Old Commit Hash**: `40b9856`
+- **New Commit Hash**: `6ae5474`
+- **Timestamp (IST)**: `2026-12-31 15:45:00 IST`
+- **Commit Message**: `feat: connect duty assignment route to duties section UI`
+
+### Progression Summary
+Connected the DutyAssignmentScreen route ('/duties/assign') to the duties section via an 'Assign volunteers' button above the duty list. This completes the integration so volunteers can be assigned to duties from the UI with time-conflict prevention. All features verified with flutter analyze (0 issues) and flutter test (19/19 passing).
+
+### Keylogger Report
+Keylogger logs are ignored and were not included in the primary commit.
+No keylogger log contents were accessed.
+No content-based comparison was performed.
+
+---
+
 ## [40b9856] - 2026-12-31 15:30:00 IST
 
 - **Progression**: `0d7eb0f` --> `40b9856`
