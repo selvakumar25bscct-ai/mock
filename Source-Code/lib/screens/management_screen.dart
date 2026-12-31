@@ -75,6 +75,27 @@ class _ManagementScreenState extends State<ManagementScreen> {
         ),
       );
 
+  Widget _filterChips({
+    required String selectedValue,
+    required void Function(String?) onChanged,
+    required List<MapEntry<String, String>> items,
+  }) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: items
+              .map(
+                (item) => FilterChip(
+                  label: Text(item.value),
+                  selected: selectedValue == item.key,
+                  onSelected: (v) => onChanged(item.key),
+                ),
+              )
+              .toList(),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
